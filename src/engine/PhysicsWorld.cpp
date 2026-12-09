@@ -246,6 +246,13 @@ void PhysicsWorld::update(decimal timeStep) {
 
     RP3D_PROFILE("PhysicsWorld::update()", mProfiler);
 
+    // A previous step can have been abandoned (a C++ exception or a Lua
+    // error raised while contacts were reported). Its island data and its
+    // contact pair list are then still here and belong to a step that did
+    // not finish, so drop them and start this step from a clean state.
+    mIslands.clear();
+    mProcessContactPairsOrderIslands.clear(true);
+
     // Reset the debug renderer
     if (mIsDebugRenderingEnabled) {
         mDebugRenderer.reset();

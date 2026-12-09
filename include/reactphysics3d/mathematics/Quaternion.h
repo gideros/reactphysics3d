@@ -239,8 +239,11 @@ RP3D_FORCE_INLINE void Quaternion::normalize() {
 
     decimal l = length();
 
-    // Check if the length is not equal to zero
-    assert (l > MACHINE_EPSILON);
+    // A degenerate quaternion must not abort the process: keep the identity
+    if (!(l > MACHINE_EPSILON)) {
+        x = 0.0; y = 0.0; z = 0.0; w = 1.0;
+        return;
+    }
 
     x /= l;
     y /= l;
@@ -261,8 +264,9 @@ RP3D_FORCE_INLINE void Quaternion::inverse() {
 RP3D_FORCE_INLINE Quaternion Quaternion::getUnit() const {
     decimal lengthQuaternion = length();
 
-    // Check if the length is not equal to zero
-    assert (lengthQuaternion > MACHINE_EPSILON);
+    // A degenerate quaternion must not abort the process: return the identity
+    if (!(lengthQuaternion > MACHINE_EPSILON))
+        return Quaternion::identity();
 
     // Compute and return the unit quaternion
     return Quaternion(x / lengthQuaternion, y / lengthQuaternion,

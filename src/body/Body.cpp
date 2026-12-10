@@ -40,7 +40,7 @@ using namespace reactphysics3d;
  * @param entity Entity of the body
  */
 Body::Body(PhysicsWorld& world, Entity entity)
-              : mEntity(entity), mWorld(world), mIsDebugEnabled(false)  {
+              : mEntity(entity), mWorld(world), mIsDebugEnabled(false), mIsRemovingAllColliders(false)  {
 
 #ifdef IS_RP3D_PROFILING_ENABLED
 
@@ -206,10 +206,14 @@ void Body::removeAllColliders() {
     // Look for the collider that contains the collision shape in parameter.
     // Note that we need to copy the array of collider entities because we are deleting them in a loop.
     const Array<Entity> collidersEntities = mWorld.mBodyComponents.getColliders(mEntity);
+
+    // No mass refresh for each collider: the body is destroyed after this call
+    mIsRemovingAllColliders = true;
     for (uint32 i=0; i < collidersEntities.size(); i++) {
 
         removeCollider(mWorld.mCollidersComponents.getCollider(collidersEntities[i]));
     }
+    mIsRemovingAllColliders = false;
 }
 
 // Return the current position and orientation

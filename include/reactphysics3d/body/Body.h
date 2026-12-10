@@ -64,6 +64,9 @@ class Body {
         /// Determines if debug information is computed for this body
         bool mIsDebugEnabled;
 
+        /// True while removeAllColliders() removes the colliders one by one
+        bool mIsRemovingAllColliders;
+
 #ifdef IS_RP3D_PROFILING_ENABLED
 
 		/// Pointer to the profiler

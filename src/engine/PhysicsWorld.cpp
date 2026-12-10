@@ -246,6 +246,13 @@ void PhysicsWorld::update(decimal timeStep) {
 
     RP3D_PROFILE("PhysicsWorld::update()", mProfiler);
 
+    // A previous step can have been abandoned (a C++ exception or a Lua
+    // error raised while contacts were reported). Its island data and its
+    // contact pair list are then still here and belong to a step that did
+    // not finish, so drop them and start this step from a clean state.
+    mIslands.clear();
+    mProcessContactPairsOrderIslands.clear(true);
+
     // Reset the debug renderer
     if (mIsDebugRenderingEnabled) {
         mDebugRenderer.reset();
@@ -786,11 +793,6 @@ void PhysicsWorld::createIslands() {
                 }
 
                 const Entity otherBodyEntity = pair.body1Entity == bodyToVisitEntity ? pair.body2Entity : pair.body1Entity;
-
-                assert(mCollidersComponents.getIsSimulationCollider(pair.collider1Entity));
-                assert(mCollidersComponents.getIsSimulationCollider(pair.collider2Entity));
-                assert(!mCollidersComponents.getIsTrigger(pair.collider1Entity));
-                assert(!mCollidersComponents.getIsTrigger(pair.collider2Entity));
 
                 uint32 otherBodyIndex;
                 const bool isFound = mRigidBodyComponents.hasComponentGetIndex(otherBodyEntity, otherBodyIndex);

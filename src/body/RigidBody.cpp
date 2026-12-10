@@ -398,6 +398,9 @@ Vector3 RigidBody::computeCenterOfMass() const {
 
         const uint32 colliderIndex = mWorld.mCollidersComponents.getEntityIndex(colliderEntities[i]);
 
+        // A trigger collider does not move the center of mass
+        if (!mWorld.mCollidersComponents.getIsSimulationCollider(colliderEntities[i])) continue;
+
         const decimal colliderVolume = mWorld.mCollidersComponents.mCollisionShapes[colliderIndex]->getVolume();
         const decimal colliderMassDensity = mWorld.mCollidersComponents.mMaterials[colliderIndex].getMassDensity();
 
@@ -429,6 +432,9 @@ void RigidBody::computeMassAndInertiaTensorLocal(Vector3& inertiaTensorLocal, de
     for (uint32 i=0; i < colliderEntities.size(); i++) {
 
         const uint32 colliderIndex = mWorld.mCollidersComponents.getEntityIndex(colliderEntities[i]);
+
+        // A trigger collider does not add mass or inertia to its body
+        if (!mWorld.mCollidersComponents.getIsSimulationCollider(colliderEntities[i])) continue;
 
         const decimal colliderVolume = mWorld.mCollidersComponents.mCollisionShapes[colliderIndex]->getVolume();
         const decimal colliderMassDensity = mWorld.mCollidersComponents.mMaterials[colliderIndex].getMassDensity();
@@ -509,6 +515,9 @@ void RigidBody::updateMassFromColliders() {
     for (uint32 i=0; i < colliderEntities.size(); i++) {
 
         const uint32 colliderIndex = mWorld.mCollidersComponents.getEntityIndex(colliderEntities[i]);
+
+        // A trigger collider does not add mass
+        if (!mWorld.mCollidersComponents.getIsSimulationCollider(colliderEntities[i])) continue;
 
         const decimal colliderVolume = mWorld.mCollidersComponents.mCollisionShapes[colliderIndex]->getVolume();
         const decimal colliderMassDensity = mWorld.mCollidersComponents.mMaterials[colliderIndex].getMassDensity();
@@ -732,6 +741,12 @@ void RigidBody::removeCollider(Collider* collider) {
 
     // Remove the collision shape
     Body::removeCollider(collider);
+
+    // Refresh the mass properties of the body, a collider is gone
+    // Not needed when the body is destroyed and loses all its colliders at once
+    if (!mIsRemovingAllColliders) {
+        updateMassPropertiesFromColliders();
+    }
 }
 
 // Set the variable to know if the gravity is applied to this rigid body

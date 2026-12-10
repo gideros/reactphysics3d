@@ -25,6 +25,7 @@
 
 // Libraries
 #include <reactphysics3d/collision/Collider.h>
+#include <reactphysics3d/body/RigidBody.h>
 #include <reactphysics3d/utils/Logger.h>
 #include <reactphysics3d/collision/RaycastInfo.h>
 #include <reactphysics3d/memory/MemoryManager.h>
@@ -248,6 +249,7 @@ void Collider::setIsTrigger(bool isTrigger) const {
    mBody->mWorld.mCollidersComponents.setIsTrigger(mEntity, isTrigger);
 
    // The collider cannot be a simulation collider anymore
+   // The call below refreshes the mass of the body, so no other call is needed here
    if (isTrigger && getIsSimulationCollider()) {
        setIsSimulationCollider(false);
    }
@@ -277,10 +279,13 @@ void Collider::setIsSimulationCollider(bool isSimulationCollider) const {
         mBody->updateHasSimulationCollider();
     }
 
-   // The collider cannot be a trigger anymore
+      // The collider cannot be a trigger anymore
    if (isSimulationCollider && getIsTrigger()) {
        setIsTrigger(false);
    }
+
+   // Refresh the mass properties of the body, the simulation state changed
+   static_cast<RigidBody*>(mBody)->updateMassPropertiesFromColliders();
 }
 
 // Return true if the collider will be part of results of queries on the PhysicsWorld

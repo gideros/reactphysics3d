@@ -87,7 +87,18 @@ void DynamicsSystem::updateBodiesState() {
 
         // Update the orientation of the body
         const Quaternion& constrainedOrientation = mRigidBodyComponents.mConstrainedOrientations[i];
-        mTransformComponents.getTransform(mRigidBodyComponents.mBodiesEntities[i]).setOrientation(constrainedOrientation.getUnit());
+
+        // A bad angular velocity (a NaN or an infinite impulse from a very small
+        // mass) can give a degenerate orientation here. Keep the last valid
+        // orientation and stop the spin instead of aborting the process.
+        if (constrainedOrientation.isFinite() &&
+            constrainedOrientation.lengthSquare() > MACHINE_EPSILON * MACHINE_EPSILON) {
+            mTransformComponents.getTransform(mRigidBodyComponents.mBodiesEntities[i]).setOrientation(constrainedOrientation.getUnit());
+        }
+        else {
+            mRigidBodyComponents.mAngularVelocities[i] = Vector3(0, 0, 0);
+            mRigidBodyComponents.mConstrainedAngularVelocities[i] = Vector3(0, 0, 0);
+        }
     }
 
     // Update the position of the body (using the new center of mass and new orientation)
